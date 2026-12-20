@@ -137,12 +137,6 @@ jobs:
        - name: Checkout
          uses: actions/checkout@v5
 
-       - name: Install semgrep
-         run: |
-           sudo apt update
-           sudo apt install -y python3-pip
-           python3 -m pip install semgrep
-
        - name: Semgrep scan
          if: always()
          run: |
