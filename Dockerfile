@@ -14,8 +14,10 @@ FROM tomcat:10.1-jre25-temurin
 
 RUN rm -f /usr/local/tomcat/webapps/*
 
-RUN  groupadd -r -g 10001 appgroup && useradd -r -u 10001 appuser -g appgroup -d /home/app -m appuser \
-     && mkdir -p /home/app/data && chown -R 10001:10001 /home/app /usr/local/tomcat
+RUN groupadd -r -g 10001 appgroup \
+         && useradd -r -u 10001 -g appgroup -d /home/app -m -s /usr/sbin/nologin appuser \
+         && mkdir -p /home/app/data \
+         && chown -R 10001:10001 /home/app /usr/local/tomcat
 
 COPY --from=builder --chown=10001:10001 /build/target/*.war  /usr/local/tomcat/webapps/ROOT.war
 
