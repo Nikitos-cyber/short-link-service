@@ -137,6 +137,9 @@ jobs:
        - name: Checkout
          uses: actions/checkout@v5
 
+       - name: Install semgrep
+         run: pip install semgrep
+
        - name: Semgrep scan
          if: always()
          run: |
