@@ -1,0 +1,10 @@
+- name: Запустить контенер
+  community.docker.docker_container:
+    name: "{{ container_name }}"
+    image: "{{ docker_image_name }}:{{ docker_image_tag }}"
+    state: started
+    restart_policy: unless-stopped
+    published_ports:
+      - "8080:8080"
+    comparisons:
+      image: strict

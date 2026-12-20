@@ -1,0 +1,6 @@
+- name: Проверка OS
+  ansible.builtin.assert:
+    that:
+      - ansible_facts['os_family'] == 'Debian'
+    fail_msg: "Поддерживаются только OS Debian/Ubuntu."
+    success_msg: "Опреционная система соответсвует требованиям."

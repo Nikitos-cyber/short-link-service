@@ -1,0 +1,6 @@
+- name: Добавить пользователя в группу Docker
+  become: true
+  ansible.builtin.user:
+    name: ubuntu
+    groups: docker
+    append: true

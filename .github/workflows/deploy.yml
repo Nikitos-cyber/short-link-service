@@ -1,0 +1,44 @@
+name: Deploy
+
+on:
+  workflow_run:
+     workflows: ["E2E"]
+     types: ["completed"]
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy
+    runs-on: self-hosted
+    if: >
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push'
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+      - name: SSH key and known host add
+        env:
+          SSH_KEY: ${{ secrets.SSH_KEY }}
+          SSH_KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          mkdir -p ~/.ssh
+          echo  "$SSH_KEY" > ~/.ssh/id_ed25519
+          chmod 600 ~/.ssh/id_ed25519
+          chmod 700 ~/.ssh
+          echo  "$SSH_KNOWN_HOSTS" > ~/.ssh/known_hosts
+
+      - name: Run playbook
+        env:
+          IMAGE_TAG: ${{  github.event.workflow_run.head_sha }}
+        run: |
+          ansible-playbook -i roles/inventory.yaml roles/playbooks.yml \
+          -e "docker_image_tag=$IMAGE_TAG"
+
+      - name: Remove SSH key
+        if: always()
+        run: rm -f ~/.ssh/id_ed25519 && rm -f  ~/.ssh/known_hosts

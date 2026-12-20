@@ -1,0 +1,5 @@
+- name: Запуск docker роли
+  hosts: staging_servers
+  become: yes
+  roles:
+    - role: deploy

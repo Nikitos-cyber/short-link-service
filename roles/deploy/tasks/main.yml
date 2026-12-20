@@ -1,0 +1,14 @@
+- name: Проверка севместимости OS
+  ansible.builtin.include_tasks: precheck_os.yml
+- name: Установить зависимости
+  ansible.builtin.include_tasks: set_dependencies.yml
+- name: Добавить пользоователя в группу Docker
+  ansible.builtin.include_tasks: user_add_docker_group.yml
+- name: Запустить сервис Docker
+  ansible.builtin.include_tasks: start_service_docker.yml
+- name: Скачать docker образ
+  ansible.builtin.include_tasks: download_image_docker.yml
+- name: Запустить контейнер
+  ansible.builtin.include_tasks: launch_container.yml
+- name: Удалить не используемые образы
+  ansible.builtin.include_tasks: remove_docker_image.yml

@@ -1,0 +1,7 @@
+- name: Установить зависимости
+  ansible.builtin.apt:
+    name:
+      - docker.io
+      - python3-docker
+    state: present
+    update_cache: true

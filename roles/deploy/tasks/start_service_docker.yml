@@ -1,0 +1,5 @@
+- name: Запуск службы Docker
+  ansible.builtin.service:
+    name: docker
+    state: started
+    enabled: true

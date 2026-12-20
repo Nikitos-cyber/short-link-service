@@ -1,0 +1,172 @@
+name: Test
+
+on:
+  push:
+    branches: [ "main" ]
+    tags: [ "v*" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  gitleaks:
+    name: Detecting secrets gitleaks
+    runs-on: self-hosted
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Run gitleaks scan
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITLEAKS_ENABLE_UPLOAD_ARTIFACT: false
+
+  docker-lint:
+    name: Docker lint and scan image
+    runs-on: self-hosted
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Hadolint checkstyle
+        uses: hadolint/hadolint-action@v3.1.0
+        with:
+          dockerfile: 'Dockerfile'
+          failure-threshold: 'error'
+
+      - name: Upload hadolint artifact
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: hadolint-artifact
+          path: hadolint.txt
+          if-no-files-found: 'warn'
+          retention-days: 7
+
+
+  sca-scan-code:
+    name: Scanning library dependencies
+    runs-on: self-hosted
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Trivy fs mode scan
+        uses: aquasecurity/trivy-action@master
+        with:
+          scan-type: 'fs'
+          scan-ref: '.'
+          format: 'table'
+          severity: 'HIGH,CRITICAL'
+          exit-code: '1'
+          ignore-unfixed: 'true'
+          output: 'trivy-fs.txt'
+
+      - name: Upload sca code artifact
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+         name: sca-code-artifact
+         path: "trivy-fs.txt"
+         if-no-files-found: 'warn'
+         retention-days: 7
+
+  linter:
+    name: Checkstyle
+    runs-on: self-hosted
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Setup JDK
+        uses: actions/setup-java@v5
+        with:
+          java-version: 25
+          distribution: 'temurin'
+          cache: 'maven'
+
+      - name: Run checkstyle
+        run: mvn -B checkstyle:check
+
+      - name: Upload linter artifact
+        if: always()
+        uses: actions/upload-artifact@v5
+        with:
+          name: linter-artifact
+          path: "target/checkstyle-result.xml"
+          if-no-files-found: 'warn'
+          retention-days: 7
+
+
+  unit-tests:
+     name: Unit tests
+     runs-on: self-hosted
+     steps:
+       - name: Checkout
+         uses: actions/checkout@v5
+       - name: Setup JDK
+         uses: actions/setup-java@v5
+         with:
+           java-version: 25
+           distribution: 'temurin'
+           cache: 'maven'
+
+       - name: Run unit test
+         run: mvn -B test
+
+       - name: Upload artifact unit tests
+         if: always()
+         uses: actions/upload-artifact@v5
+         with:
+            name: unit-tests-artifact
+            path: "target/surefire-reports/"
+            if-no-files-found: 'warn'
+            retention-days: 7
+
+  sast:
+     name: SAST Analysis
+     runs-on: self-hosted
+     permissions:
+      security-events: write
+      contents: read
+     steps:
+       - name: Checkout
+         uses: actions/checkout@v5
+
+       - name: Semgrep scan
+         uses: returntocorp/semgrep-action@v1
+         with:
+          config: p/ci
+          generateSarif: "true"
+
+       - name: Upload file sast sarif
+         uses: github/codeql-action/upload-sarif@v4
+         if: always()
+         with:
+           sarif_file: 'semgrep.sarif'
+
+  spotbugs:
+     name: Spotbugs
+     runs-on: self-hosted
+     steps:
+       - name: Chekout
+         uses: actions/checkout@v5
+       - name: Setup JDK
+         uses: actions/setup-java@v5
+         with:
+           distribution: 'temurin'
+           java-version: 25
+           cache: 'maven'
+       - name: Run spotbugs
+         run: mvn -B compile spotbugs:check
+
+       - name: Upload spotbugs artifact
+         if: always()
+         uses: actions/upload-artifact@v5
+         with:
+           name: spotbugs-artifact
+           path: "target/spotbugsXml.xml"
+           if-no-files-found: 'warn'
+           retention-days: 7

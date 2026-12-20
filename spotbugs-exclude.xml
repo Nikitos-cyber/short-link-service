@@ -1,0 +1,10 @@
+<FindBugsFilter>
+    <Match>
+        <Bug pattern="EI_EXPOSE_REP2"/>
+        <Or>
+            <Class name="~ru\.shortLinkService\.service\..*"/>
+            <Class name="~ru\.shortLinkService\.controller\..*"/>
+            <Class name="~ru\.shortLinkService\.component\..*"/>
+        </Or>
+    </Match>
+</FindBugsFilter>

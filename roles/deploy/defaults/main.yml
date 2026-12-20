@@ -1,0 +1,2 @@
+docker_image_name: "ghcr.io/nikitos-cyber/short-link-service"
+container_name: app

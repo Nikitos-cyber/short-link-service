@@ -11,7 +11,7 @@ import java.time.format.DateTimeFormatter;
 import java.time.temporal.TemporalAmount;
 import java.util.Objects;
 
-public class LinkRelation implements Serializable {
+public final class LinkRelation implements Serializable {
 
     public static final long serializableVersion = 1L;
 
