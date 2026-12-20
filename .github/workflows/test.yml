@@ -33,6 +33,8 @@ jobs:
       - name: Hadolint checkstyle
         uses: hadolint/hadolint-action@v3.1.0
         with:
+          output-file: 'hadolint.txt'
+          format: 'sarif'
           dockerfile: 'Dockerfile'
           failure-threshold: 'error'
 
