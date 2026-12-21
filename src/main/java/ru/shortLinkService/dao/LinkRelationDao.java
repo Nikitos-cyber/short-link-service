@@ -14,11 +14,13 @@ import java.nio.file.Paths;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
+import java.util.concurrent.locks.ReentrantReadWriteLock;
 import java.util.stream.Collectors;
 
 @Repository
-public class LinkRelationDao{
-    private  ConcurrentMap<String, Set<LinkRelation>> linkRelations;
+public class LinkRelationDao {
+    private ConcurrentMap<String, Set<LinkRelation>> linkRelations;
+    private final ReentrantReadWriteLock lock = new ReentrantReadWriteLock();
 
     @Value("${path.database.key}")
     private String pathDatabaseKey;
@@ -27,42 +29,52 @@ public class LinkRelationDao{
 
     @SuppressWarnings("unchecked")
     @PostConstruct
-    public void init(){
-        Path filePath = getPath();
-        if(!Files.exists(filePath)){
-            return;
-        }
-        try(ObjectInputStream objectInputStream = new ObjectInputStream(new BufferedInputStream(Files.newInputStream(filePath)))){
-            Object map =  objectInputStream.readObject();
-
-            if(!(map  instanceof ConcurrentHashMap<?,?>)){
-                throw new IllegalStateException("Файл не содержит ConcurrentMap ");
+    public void init() {
+        lock.writeLock().lock();
+        try {
+            Path filePath = getPath();
+            if (!Files.exists(filePath)) {
+                return;
             }
+            try (ObjectInputStream objectInputStream = new ObjectInputStream(new BufferedInputStream(Files.newInputStream(filePath)))) {
+                Object map = objectInputStream.readObject();
 
-            linkRelations = (ConcurrentMap<String, Set<LinkRelation>>) map;
-        }catch (IOException | ClassNotFoundException e){
-            System.err.print("[ERROR] " + e.getMessage());
+                if (!(map instanceof ConcurrentHashMap<?, ?>)) {
+                    throw new IllegalStateException("Файл не содержит ConcurrentMap ");
+                }
+
+                linkRelations = (ConcurrentMap<String, Set<LinkRelation>>) map;
+            } catch (IOException | ClassNotFoundException e) {
+                System.err.print("[ERROR] " + e.getMessage());
+            }
+        } finally {
+            lock.writeLock().unlock();
         }
     }
 
     @PreDestroy
-    public void destroy(){
-        try(ObjectOutputStream objectOutputStream = new ObjectOutputStream(
-                new BufferedOutputStream(Files.newOutputStream(getPath())))){
-            objectOutputStream.writeObject(linkRelations);
-            objectOutputStream.flush();
-        }catch (IOException e){
-            System.err.print("[ERROR] " + e.getMessage());
+    public void destroy() {
+        lock.writeLock().lock();
+        try {
+            try (ObjectOutputStream objectOutputStream = new ObjectOutputStream(
+                    new BufferedOutputStream(Files.newOutputStream(getPath())))) {
+                objectOutputStream.writeObject(linkRelations);
+                objectOutputStream.flush();
+            } catch (IOException e) {
+                System.err.print("[ERROR] " + e.getMessage());
+            }
+        } finally {
+            lock.writeLock().unlock();
         }
     }
 
-    public Path getPath(){
+    public Path getPath() {
         String homeDir = System.getProperty(pathDatabaseKey);
         Path pathDataBaseFile = Paths.get(homeDir);
         return pathDataBaseFile.resolve(fileNameDatabase);
     }
 
-    public LinkRelationDao()  {
+    public LinkRelationDao() {
         linkRelations = new ConcurrentHashMap<>();
     }
 
@@ -87,8 +99,8 @@ public class LinkRelationDao{
     }
 
     public void updateLink(String UUID, LinkRelation linkRelation) {
-       removeLink(UUID,linkRelation.getShortenedLink().toString());
-        saveLink(UUID,linkRelation);
+        removeLink(UUID, linkRelation.getShortenedLink().toString());
+        saveLink(UUID, linkRelation);
         destroy();
     }
 
@@ -131,7 +143,7 @@ public class LinkRelationDao{
     }
 
 
-    public String findUser(LinkRelation linkRelation){
+    public String findUser(LinkRelation linkRelation) {
         Iterator<Map.Entry<String, Set<LinkRelation>>> mapIterator = linkRelations.entrySet().iterator();
 
         while (mapIterator.hasNext()) {
@@ -149,7 +161,7 @@ public class LinkRelationDao{
         return null;
     }
 
-    public LinkRelation findLink(LinkRelation linkRelation){
+    public LinkRelation findLink(LinkRelation linkRelation) {
         Iterator<Map.Entry<String, Set<LinkRelation>>> mapIterator = linkRelations.entrySet().iterator();
 
         while (mapIterator.hasNext()) {
