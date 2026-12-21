@@ -56,11 +56,17 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha, mode=max
 
+      - name: Pick image ref
+        id: img
+        run: |
+            ref=$(echo "ghcr.io/${{ github.repository }}:sha-${{ github.event.workflow_run.head_sha }}" | tr '[:upper:]' '[:lower:]')
+            echo "ref=$ref" >> "$GITHUB_OUTPUT"
+
       - name: Trivy image scan
         uses: aquasecurity/trivy-action@master
         with:
           scan-type: 'image'
-          image-ref: ghcr.io/${{ github.repository }}:sha-${{ github.event.workflow_run.head_sha }}
+          image-ref:  ${{ steps.img.outputs.ref }}
           format: table
           exit-code:  1
           severity: 'HIGH,CRITICAL'
