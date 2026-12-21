@@ -62,7 +62,10 @@ public class CommonController {
     @RequestMapping("/**")
     public String fallback(@CookieValue(name = cookieName, required = false )String raw,  HttpServletRequest request) {
         String uriSuffix = request.getRequestURI();
-         service.followLink(raw,uriSuffix);
+
+       String path = service.followLink(raw,uriSuffix);
+       if(path != null)
+           return "redirect:" + path;
         return "redirect:/home";
     }
 

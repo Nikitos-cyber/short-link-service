@@ -179,7 +179,7 @@ public class LinkService {
 
     }
 
-    public void followLink(String raw, String uriSuffix) {
+    public String followLink(String raw, String uriSuffix) {
         URI path = URI.create(uriSuffix);
         URI domain = URI.create(urlCompany);
         URI shortenUri = domain.resolve(path);
@@ -193,15 +193,15 @@ public class LinkService {
                 .orElse(null);
 
         if (updateLinkCountFollow == null)
-            return;
+            return null;
 
         if (updateLinkCountFollow.getLimit() == -1) {
             try {
-                Desktop.getDesktop().browse(updateLinkCountFollow.getFullLink().toURI());
-            } catch (IOException | URISyntaxException e) {
+               return updateLinkCountFollow.getFullLink().toURI().toString();
+            } catch (URISyntaxException e) {
                 System.err.print("[ERROR] " + e.getMessage());
             }
-            return;
+            return null;
         }
 
 
@@ -213,10 +213,11 @@ public class LinkService {
         } else
             dao.removeLink(UUID, shortenUri.toString());
         try {
-            Desktop.getDesktop().browse(updateLinkCountFollow.getFullLink().toURI());
-        } catch (IOException | URISyntaxException e) {
+            return updateLinkCountFollow.getFullLink().toURI().toString();
+        } catch (URISyntaxException e) {
             System.err.print("[ERROR] " + e.getMessage());
         }
+        return null;
     }
 
 }
