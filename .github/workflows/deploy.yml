@@ -34,7 +34,7 @@ jobs:
 
       - name: Run playbook
         env:
-          IMAGE_TAG: ${{  github.event.workflow_run.head_sha }}
+          IMAGE_TAG: sha-${{  github.event.workflow_run.head_sha }}
         run: |
           ansible-playbook -i roles/inventory.yaml roles/playbooks.yml \
           -e "docker_image_tag=$IMAGE_TAG"
