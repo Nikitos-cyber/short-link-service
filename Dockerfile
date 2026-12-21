@@ -12,6 +12,11 @@ RUN mvn package -DskipTests
 
 FROM tomcat:10.1-jre25-temurin
 
+RUN apt-get update \
+    && apt-get -y upgrade \
+    && rm -rf /var/lib/apt/lists/* \
+    && rm -f /usr/bin/pebble
+
 RUN rm -f /usr/local/tomcat/webapps/*
 
 RUN groupadd -r -g 10001 appgroup \
