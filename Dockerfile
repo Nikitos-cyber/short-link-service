@@ -17,7 +17,7 @@ RUN apt-get update \
     && rm -rf /var/lib/apt/lists/* \
     && rm -f /usr/bin/pebble
 
-RUN rm -f /usr/local/tomcat/webapps/*
+RUN rm -rf /usr/local/tomcat/webapps/*
 
 RUN groupadd -r -g 10001 appgroup \
          && useradd -r -u 10001 -g appgroup -d /home/app -m -s /usr/sbin/nologin appuser \
@@ -28,7 +28,7 @@ COPY --from=builder --chown=10001:10001 /build/target/*.war  /usr/local/tomcat/w
 
 USER 10001:10001
 
-ENV CATALINA_OPS="-Duser.home=/home/app/data"
+ENV CATALINA_OPTS="-Duser.home=/home/app/data"
 
 EXPOSE 8080
 

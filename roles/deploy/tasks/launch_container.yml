@@ -6,5 +6,7 @@
     restart_policy: unless-stopped
     published_ports:
       - "8080:8080"
+    volumes:
+      - app_data:/home/app/data
     comparisons:
       image: strict

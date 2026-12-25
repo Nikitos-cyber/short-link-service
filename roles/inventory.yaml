@@ -3,7 +3,7 @@ all:
     staging_servers:
       hosts:
         ubuntu:
-          ansible_host: 84.252.135.115
+          ansible_host: 153.51.190.88
   vars:
     ansible_user: ubuntu
     ansible_ssh_private_key_file: ~/.ssh/id_ed25519

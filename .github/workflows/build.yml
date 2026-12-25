@@ -37,7 +37,7 @@ jobs:
           images: ghcr.io/${{ github.repository }}
           tags: |
             type=semver, pattern={{ version }}, values=${{ github.event.workflow_run.head_branch }}
-            type=semver, pattern={{ major }}.{{minor}}, values=${{ github.event.workflow_run.head_branch }}
+            type=semver, pattern={{ major }}.{{minor}}, value=${{ github.event.workflow_run.head_branch }}
             type=raw, value=sha-${{ github.event.workflow_run.head_sha }}
             type=raw, value=latest
           labels: | 
@@ -54,7 +54,7 @@ jobs:
           provenance: false
           sbom: false
           cache-from: type=gha
-          cache-to: type=gha, mode=max
+          cache-to: type=gha,mode=max
 
       - name: Pick image ref
         id: img
@@ -83,13 +83,10 @@ jobs:
           retention-days: 7
 
       - name: Push docker image
-        uses: docker/build-push-action@v6
-        with:
-          context: .
-          push: true
-          tags: ${{ steps.meta.outputs.tags }}
-          labels: ${{ steps.meta.outputs.labels }}
-          provenance: false
-          sbom: false
-          cache-from: type=gha
-          cache-to: type=gha, mode=max
+        env:
+          TAGS: ${{ steps.meta.outputs.tags }}
+        run: echo "$TAGS" | xargs -n1 docker push
+
+      - name: Clean old images
+        if: always()
+        run: docker image prune -af
