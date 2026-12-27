@@ -36,7 +36,7 @@ jobs:
         with:
           images: ghcr.io/${{ github.repository }}
           tags: |
-            type=semver, pattern={{ version }}, values=${{ github.event.workflow_run.head_branch }}
+            type=semver, pattern={{ version }}, value=${{ github.event.workflow_run.head_branch }}
             type=semver, pattern={{ major }}.{{minor}}, value=${{ github.event.workflow_run.head_branch }}
             type=raw, value=sha-${{ github.event.workflow_run.head_sha }}
             type=raw, value=latest

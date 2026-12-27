@@ -310,3 +310,15 @@ class CommonControllerTest {
 | Кнопка «Копировать» не работает | Нет класса `js-copy` у кнопки или скрипт не загрузился. Откройте сайт по `localhost` или `https` |
 | Не вижу свои ссылки | Очищена cookie, другой браузер или режим инкогнито |
 | Русский текст на странице «кракозябрами» | В начале JSP нужна директива `contentType="text/html;charset=UTF-8" pageEncoding="UTF-8"` |
+
+## Запуск Docker
+
+```bash
+docker pull ghcr.io/nikitos-cyber/short-link-service:latest
+
+docker run -d \
+  --name short-link-service \
+  -p 8080:8080 \
+  -v short-link-service-data:/home/app/data \
+  ghcr.io/nikitos-cyber/short-link-service:latest
+```
