@@ -1,0 +1,3 @@
+- name: Найти идентификатор в форме удаления
+  ansible.builtin.set_fact:
+    link_ids: "{{ with_link.content | regex_findall('name=\"link\"\\s+value=\"([^\"]+)\"') }}"

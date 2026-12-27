@@ -1,0 +1,3 @@
+- name: Проверка cookie
+  ansible.builtin.assert:
+    that: home.cookies.UUID_COOKIE is defined

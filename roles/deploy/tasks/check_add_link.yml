@@ -1,0 +1,5 @@
+- name: Проверить, что ссылка появилась
+  ansible.builtin.assert:
+    that:
+      - with_link.content is search('https://click\.ru/\w+')
+      - link_ids | length == 1

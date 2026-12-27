@@ -1,0 +1,7 @@
+- name: Открыть главную после удаления
+  ansible.builtin.uri:
+    url: "{{ app_url }}/home"
+    headers:
+      Cookie: "{{ home.cookies_string }}"
+    return_content: true
+  register: after_delete

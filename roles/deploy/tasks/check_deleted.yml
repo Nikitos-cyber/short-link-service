@@ -1,0 +1,3 @@
+- name: Проверить, что ссылка удалена
+  ansible.builtin.assert:
+    that: after_delete.content is not search('https://click\.ru/\w+')

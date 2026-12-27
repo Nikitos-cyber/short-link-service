@@ -1,0 +1,12 @@
+- name: Добавить ссылку
+  ansible.builtin.uri:
+    url: "{{ app_url }}/add-link"
+    method: POST
+    headers:
+      Cookie: "{{ home.cookies_string }}"
+    body_format: form-urlencoded
+    body:
+      url: "https://example.com/catalog/shoes?color=black&size=42"
+    follow_redirects: none
+    status_code: 302
+  register: add

@@ -1,0 +1,8 @@
+- name: Открыть main_page
+  ansible.builtin.uri:
+    url: "{{ app_url }}/home"
+    return_content: true
+  register: home
+  until: home.status == 200
+  retries: 30
+  delay: 7

@@ -1,0 +1,3 @@
+- name: Проверить редирект
+  ansible.builtin.assert:
+    that: add.location is search('/home$')

@@ -10,5 +10,25 @@
   ansible.builtin.include_tasks: download_image_docker.yml
 - name: Запустить контейнер
   ansible.builtin.include_tasks: launch_container.yml
+- name: Проверка запуска Tomcat
+  ansible.builtin.include_tasks: start-up_check.yml
+- name: Проверка cookies
+  ansible.builtin.include_tasks: checking_cookies.yml
+- name: Добавить ссылку
+  ansible.builtin.include_tasks: add_link.yml
+- name: Проверка редиректа
+  ansible.builtin.include_tasks: checking_redirect.yml
+- name: Перейти на главную
+  ansible.builtin.include_tasks: main_page_redirect.yml
+- name: Найти идентификатор в форме удаления
+  ansible.builtin.include_tasks: find_delete_link_id.yml
+- name: Проверить наличе ссылки
+  ansible.builtin.include_tasks: check_add_link.yml
+- name: Удалить ссылку
+  ansible.builtin.include_tasks: deleted_link.yml
+- name: Перейти на главную
+  ansible.builtin.include_tasks: after_deleted_redirect_main_page.yml
+- name: Проверить удалена ли ссылка
+  ansible.builtin.include_tasks: check_deleted.yml
 - name: Удалить не используемые образы
   ansible.builtin.include_tasks: remove_docker_image.yml
